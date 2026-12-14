@@ -1,0 +1,7 @@
+{
+  "appId": "com.ironaxis.stacksort",
+  "appName": "Stack Sort",
+  "webDir": "www",
+  "backgroundColor": "#0a1020",
+  "ios": { "contentInset": "never", "backgroundColor": "#0a1020", "scrollEnabled": false }
+}

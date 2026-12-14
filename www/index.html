@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0a1020">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="description" content="Stack Sort - a calm, no-timer block puzzle for your commute.">
+  <title>Stack Sort</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<!-- Inline SVG icon sprite (no icon font, no CDN) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 9l5 6M21 9l-5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-restart" viewBox="0 0 24 24"><path d="M20 12a8 8 0 11-2.6-5.9M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-swap" viewBox="0 0 24 24"><path d="M4 8h14l-3-3M20 16H6l3 3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 2c1 4 5 6 5 11a5 5 0 01-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-4-1-6 1-10z" fill="currentColor"/></symbol>
+    <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 10h17M8 3v4M16 3v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-train" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="14" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 11h14M8 21l2-4M16 21l-2-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="9" cy="14" r="1" fill="currentColor"/><circle cx="15" cy="14" r="1" fill="currentColor"/></symbol>
+    <symbol id="i-bag" viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8zM9 8V6a3 3 0 016 0v2" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8V4z" fill="currentColor"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.5 9.5a2.5 2.5 0 114 2c-.9.6-1.5 1.1-1.5 2.2M12 17h.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-video" viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="3" fill="currentColor"/><path d="M16 10l5-3v10l-5-3z" fill="currentColor"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+  </defs>
+</svg>
+
+<div id="app">
+
+  <!-- ================= MENU ================= -->
+  <section id="screen-menu" class="screen active">
+    <div class="menu-top">
+      <div class="chip"><span class="coin-dot"></span><b id="menu-coins">0</b></div>
+      <div class="spacer"></div>
+      <button id="btn-help" class="icon-btn" aria-label="How to play"><svg><use href="#i-help"/></svg></button>
+      <button id="menu-mute" class="icon-btn" aria-label="Toggle sound"><svg><use href="#i-sound"/></svg></button>
+    </div>
+
+    <div class="logo">
+      <canvas id="logo-canvas" width="300" height="150" aria-hidden="true"></canvas>
+      <h1>STACK<span>SORT</span></h1>
+      <p class="tag">Calm, no-timer puzzle. Perfect for your commute.</p>
+      <p class="best">BEST <b id="menu-best">0</b></p>
+    </div>
+
+    <div class="menu-buttons">
+      <button id="btn-continue" class="btn primary" hidden><svg><use href="#i-play"/></svg><span>Continue <small id="continue-info"></small></span></button>
+      <button id="btn-play" class="btn primary"><svg><use href="#i-play"/></svg><span>Play Classic <small>endless</small></span></button>
+      <button id="btn-commute" class="btn"><svg><use href="#i-train"/></svg><span>Commute Mode <small>5 / 15 / 30 min trip</small></span></button>
+      <button id="btn-daily" class="btn daily"><svg><use href="#i-cal"/></svg><span>Daily Puzzle <small id="daily-info">Same deal for everyone</small></span><em id="daily-streak" class="streak"><svg><use href="#i-flame"/></svg><b>0</b></em></button>
+      <button id="btn-save-streak" class="btn ad" hidden><svg><use href="#i-video"/></svg><span>Save your streak <small id="save-streak-info">Watch an ad</small></span></button>
+      <button id="btn-shop" class="btn"><svg><use href="#i-bag"/></svg><span>Shop <small>Board themes</small></span></button>
+      <label class="toggle"><input type="checkbox" id="opt-vibrate" checked> Vibration</label>
+    </div>
+
+    <div class="banner-slot" hidden><span>Banner ad placeholder (320x50)</span></div>
+  </section>
+
+  <!-- ================= GAME ================= -->
+  <section id="screen-game" class="screen">
+    <header class="hud">
+      <button id="btn-home" class="icon-btn" aria-label="Menu"><svg><use href="#i-home"/></svg></button>
+      <div class="score-box">
+        <div id="score" class="score">0</div>
+        <div id="best-gap" class="gap">&nbsp;</div>
+      </div>
+      <div class="hud-right">
+        <div class="chip"><span class="coin-dot"></span><b id="game-coins">0</b></div>
+        <button id="btn-mute" class="icon-btn" aria-label="Toggle sound"><svg><use href="#i-sound"/></svg></button>
+      </div>
+    </header>
+    <div class="subhud"><span id="mode-label">Classic</span><span id="level-label">Level 1 &middot; 4 colours</span></div>
+    <div id="trip" class="trip" hidden>
+      <div class="trip-track"><div id="trip-fill" class="trip-fill"></div><div id="trip-train" class="trip-train"></div></div>
+      <div class="trip-text"><span id="trip-left">5:00 left</span><span id="trip-target">Target 500</span></div>
+    </div>
+    <div id="stage">
+      <canvas id="board" aria-label="Stack Sort board"></canvas>
+      <div id="combo-text" aria-live="polite"></div>
+    </div>
+    <footer class="actions">
+      <button id="btn-swap" class="btn small ad"><svg><use href="#i-swap"/></svg><span>Swap</span><em>AD</em></button>
+      <button id="btn-restart" class="btn small"><svg><use href="#i-restart"/></svg><span>Restart</span></button>
+    </footer>
+  </section>
+
+  <!-- ================= OVERLAYS ================= -->
+  <div id="screen-over" class="overlay">
+    <div class="card">
+      <h2 id="over-title">Game Over</h2>
+      <div id="over-score" class="big-score">0</div>
+      <div id="over-best" class="best-badge">BEST 0</div>
+      <div class="stats">
+        <div><b id="over-coins">+0</b><span>coins</span></div>
+        <div><b id="over-combo">x1</b><span>best combo</span></div>
+        <div><b id="over-cleared">0</b><span>blocks cleared</span></div>
+      </div>
+      <p id="over-note" class="note"></p>
+      <button id="btn-again" class="btn primary big"><svg><use href="#i-restart"/></svg><span>Play again</span></button>
+      <div class="row">
+        <button id="btn-revive" class="btn ad"><svg><use href="#i-video"/></svg><span>Revive <small>clear top 2 rows</small></span></button>
+        <button id="btn-double" class="btn ad"><svg><use href="#i-video"/></svg><span>Double coins <small id="double-info">x2</small></span></button>
+      </div>
+      <button id="btn-over-menu" class="btn ghost">Menu</button>
+      <div class="banner-slot" hidden><span>Banner ad placeholder (320x50)</span></div>
+    </div>
+  </div>
+
+  <div id="screen-shop" class="overlay">
+    <div class="card wide">
+      <div class="card-head"><h2>Themes</h2><div class="chip"><span class="coin-dot"></span><b id="shop-coins">0</b></div><button class="icon-btn close" data-close="screen-shop" aria-label="Close"><svg><use href="#i-close"/></svg></button></div>
+      <div id="shop-grid" class="shop-grid"></div>
+      <p class="note">Earn coins by playing. Themes are drawn in code - no downloads.</p>
+    </div>
+  </div>
+
+  <div id="screen-commute" class="overlay">
+    <div class="card">
+      <div class="card-head"><h2>Commute Mode</h2><button class="icon-btn close" data-close="screen-commute" aria-label="Close"><svg><use href="#i-close"/></svg></button></div>
+      <p class="note">Pick your trip length. A soft progress bar tracks your journey. If you are still alive when you arrive, or hit the target score, you earn bonus coins.</p>
+      <div class="trip-picks">
+        <button class="btn trip-btn" data-min="5"><b>5 min</b><small>Target 500 &middot; +30 / +40 coins</small></button>
+        <button class="btn trip-btn" data-min="15"><b>15 min</b><small>Target 1,500 &middot; +80 / +100 coins</small></button>
+        <button class="btn trip-btn" data-min="30"><b>30 min</b><small>Target 3,000 &middot; +150 / +200 coins</small></button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-arrival" class="overlay">
+    <div class="card">
+      <h2 id="arrival-title">You've arrived!</h2>
+      <p id="arrival-body" class="note"></p>
+      <div class="stats"><div><b id="arrival-alive">+0</b><span>still alive</span></div><div><b id="arrival-target">+0</b><span>target hit</span></div></div>
+      <button id="btn-arrival-keep" class="btn primary"><span>Keep playing</span></button>
+      <button id="btn-arrival-done" class="btn ghost">Finish &amp; menu</button>
+    </div>
+  </div>
+
+  <div id="modal-howto" class="overlay">
+    <div class="card">
+      <h2>How to play</h2>
+      <ul class="howto">
+        <li><b>Tap a block</b> in the tray, then <b>tap a column</b> - or drag it onto a column.</li>
+        <li><b>4+ of the same colour</b> touching in a column clear. A <b>full row</b> of one colour clears too.</li>
+        <li>Chains build <b>combo multipliers</b>. Glowing columns are one block from a clear.</li>
+        <li>No timer. The game ends only when nothing in your tray fits.</li>
+        <li>Every colour has its own <b>shape</b>, so it plays well in any light.</li>
+      </ul>
+      <button id="btn-howto-ok" class="btn primary"><span>Got it</span></button>
+    </div>
+  </div>
+
+  <div id="ad-overlay" class="overlay ad-overlay">
+    <div class="ad-box">
+      <div id="ad-kind" class="ad-kind">REWARDED AD</div>
+      <div class="ad-title">Ad playing&hellip;</div>
+      <div id="ad-label" class="ad-label"></div>
+      <div class="ad-progress"><div id="ad-bar"></div></div>
+      <div class="ad-count">Reward in <b id="ad-count">2s</b></div>
+      <div class="ad-note">Simulated ad - see js/ads.js</div>
+    </div>
+  </div>
+
+  <div id="toast" role="status"></div>
+</div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
