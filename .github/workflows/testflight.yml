@@ -30,7 +30,7 @@ jobs:
           xcode-version: latest-stable
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
           cache: npm
       - name: Install Capacitor and copy the web app into the iOS project
         run: npm ci && npx cap sync ios
