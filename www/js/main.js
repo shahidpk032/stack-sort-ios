@@ -20,7 +20,8 @@ const fmt = (n) => Math.round(n).toLocaleString('en-US');
 
 let profile = loadProfile();
 let state = null;       // current game (JSON-serialisable, see game.js)
-let busy = false;       // true while a move / cascade / ad is playing
+let busy = false;       // true while a move / cascade is playing
+const SWAPS_PER_GAME = 3; // v1.0: swap is free (no ads), so it is limited to 3 per game
 let gen = 0;            // bumped on every new game so stale async work can stop
 let screen = 'menu';
 
@@ -91,7 +92,7 @@ function refreshMenu() {
   const save = $('#btn-save-streak');
   save.hidden = dv.status !== 'savable';
   if (!save.hidden) {
-    $('#save-streak-info').textContent = 'Watch an ad to keep your ' + profile.daily.streak + '-day streak';
+    $('#save-streak-info').textContent = 'Keep your ' + profile.daily.streak + '-day streak going';
     if (!save.dataset.logged) { Ads.logOpportunity('rewarded_save_streak', { outcome: 'offered' }); save.dataset.logged = '1'; }
   } else delete save.dataset.logged;
   $('#opt-vibrate').checked = !!profile.vibrate;
@@ -120,7 +121,6 @@ function startGame(opts) {
   renderer.trayDealt();
   saveGame();
   if (!profile.seenHowTo) { profile.seenHowTo = true; saveProfile(profile); openOverlay('modal-howto'); } // first run only
-  console.log('[game] started', state.mode, 'seed', state.seed);
 }
 
 /** Hook a (new or resumed) state up to the renderer and show the game screen. */
@@ -314,7 +314,6 @@ async function gameOver(g) {
   audio.sfx.over();
   haptic([60, 40, 120]);
   renderer.shake(7);
-  console.log('[game] over score=' + state.score + ' moves=' + state.moves + ' games=' + profile.games);
   await sleep(750);
   if (g !== gen) return;
   showResults();
@@ -393,17 +392,19 @@ async function doDouble() {
 
 async function doSwap() {
   if (busy || !state || state.over || Ads.isBusy) return;
+  if ((state.swapsLeft ?? SWAPS_PER_GAME) <= 0) { toast('No swaps left this game', 1400); return; }
   busy = true;
   const g = gen;
   syncSwap();
   try {
     const ok = await Ads.showRewarded('swap');
     if (!ok || g !== gen) return;
+    state.swapsLeft = (state.swapsLeft ?? SWAPS_PER_GAME) - 1;
     swapTray(state);
     renderer.trayDealt();
     audio.sfx.revive();
     pickSelected();
-    toast('Pieces swapped', 1200);
+    toast('Pieces swapped - ' + state.swapsLeft + ' left this game', 1200);
     if (!hasMove(state)) await gameOver(g); else saveGame();
   } finally {
     if (g === gen) { busy = false; syncSwap(); updateHud(); }
@@ -442,11 +443,13 @@ function updateTrip() {
 
 function syncSwap() {
   const b = $('#btn-swap');
-  b.disabled = !state || state.over || busy;
+  const left = state ? (state.swapsLeft ?? SWAPS_PER_GAME) : SWAPS_PER_GAME;
+  b.disabled = !state || state.over || busy || left <= 0;
+  $('#swap-left').textContent = left + ' left';
   $('#btn-restart').disabled = busy && !!state && !state.over;
 }
 
-/* Commute clock: counts only while the game screen is visible, not paused by overlays/ads. */
+/* Commute clock: counts only while the game screen is visible, not paused by overlays. */
 let lastTick = performance.now();
 setInterval(() => {
   const now = performance.now();
@@ -605,7 +608,7 @@ function renderShop() {
     card.className = 'theme-card' + (profile.theme === t.id ? ' selected' : '');
     card.innerHTML = '<canvas data-theme="' + t.id + '"></canvas><div class="name">' + t.name + '</div>';
     const btn = document.createElement('button');
-    btn.className = 'btn' + (owned ? '' : ' ad');
+    btn.className = 'btn' + (owned ? '' : ' bonus');
     if (profile.theme === t.id) { btn.textContent = 'Selected'; btn.disabled = true; }
     else if (owned) btn.textContent = 'Use';
     else btn.innerHTML = '<span class="coin-dot"></span> ' + t.price;
@@ -647,7 +650,7 @@ function boot() {
     resumeGame(true);
   } else { refreshMenu(); showScreen('menu'); }
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-    addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch((e) => console.warn('[sw] registration failed', e)));
+    addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
   }
 }
 

@@ -57,12 +57,11 @@
       <button id="btn-play" class="btn primary"><svg><use href="#i-play"/></svg><span>Play Classic <small>endless</small></span></button>
       <button id="btn-commute" class="btn"><svg><use href="#i-train"/></svg><span>Commute Mode <small>5 / 15 / 30 min trip</small></span></button>
       <button id="btn-daily" class="btn daily"><svg><use href="#i-cal"/></svg><span>Daily Puzzle <small id="daily-info">Same deal for everyone</small></span><em id="daily-streak" class="streak"><svg><use href="#i-flame"/></svg><b>0</b></em></button>
-      <button id="btn-save-streak" class="btn ad" hidden><svg><use href="#i-video"/></svg><span>Save your streak <small id="save-streak-info">Watch an ad</small></span></button>
+      <button id="btn-save-streak" class="btn bonus" hidden><svg><use href="#i-flame"/></svg><span>Save your streak <small id="save-streak-info">Keep your streak going</small></span></button>
       <button id="btn-shop" class="btn"><svg><use href="#i-bag"/></svg><span>Shop <small>Board themes</small></span></button>
       <label class="toggle"><input type="checkbox" id="opt-vibrate" checked> Vibration</label>
     </div>
 
-    <div class="banner-slot" hidden><span>Banner ad placeholder (320x50)</span></div>
   </section>
 
   <!-- ================= GAME ================= -->
@@ -88,7 +87,7 @@
       <div id="combo-text" aria-live="polite"></div>
     </div>
     <footer class="actions">
-      <button id="btn-swap" class="btn small ad"><svg><use href="#i-swap"/></svg><span>Swap</span><em>AD</em></button>
+      <button id="btn-swap" class="btn small bonus"><svg><use href="#i-swap"/></svg><span>Swap</span><em id="swap-left">3 left</em></button>
       <button id="btn-restart" class="btn small"><svg><use href="#i-restart"/></svg><span>Restart</span></button>
     </footer>
   </section>
@@ -107,12 +106,11 @@
       <p id="over-note" class="note"></p>
       <button id="btn-again" class="btn primary big"><svg><use href="#i-restart"/></svg><span>Play again</span></button>
       <div class="row">
-        <button id="btn-revive" class="btn ad"><svg><use href="#i-video"/></svg><span>Revive <small>clear top 2 rows</small></span></button>
-        <button id="btn-double" class="btn ad"><svg><use href="#i-video"/></svg><span>Double coins <small id="double-info">x2</small></span></button>
+        <button id="btn-revive" class="btn bonus"><svg><use href="#i-restart"/></svg><span>Revive <small>clear top 2 rows</small></span></button>
+        <button id="btn-double" class="btn bonus"><svg><use href="#i-bag"/></svg><span>Double coins <small id="double-info">x2</small></span></button>
       </div>
       <button id="btn-over-menu" class="btn ghost">Menu</button>
-      <div class="banner-slot" hidden><span>Banner ad placeholder (320x50)</span></div>
-    </div>
+      </div>
   </div>
 
   <div id="screen-shop" class="overlay">
@@ -159,16 +157,6 @@
     </div>
   </div>
 
-  <div id="ad-overlay" class="overlay ad-overlay">
-    <div class="ad-box">
-      <div id="ad-kind" class="ad-kind">REWARDED AD</div>
-      <div class="ad-title">Ad playing&hellip;</div>
-      <div id="ad-label" class="ad-label"></div>
-      <div class="ad-progress"><div id="ad-bar"></div></div>
-      <div class="ad-count">Reward in <b id="ad-count">2s</b></div>
-      <div class="ad-note">Simulated ad - see js/ads.js</div>
-    </div>
-  </div>
 
   <div id="toast" role="status"></div>
 </div>

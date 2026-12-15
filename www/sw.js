@@ -1,5 +1,5 @@
 /* Stack Sort service worker: cache-first so the game works fully offline. */
-const CACHE = 'stack-sort-v1';   // bump this string whenever you ship new files
+const CACHE = 'stack-sort-v2';   // bump this string whenever you ship new files
 const ASSETS = [
   './', './index.html', './styles.css', './manifest.json',
   './js/main.js', './js/game.js', './js/render.js', './js/themes.js', './js/audio.js', './js/ads.js', './js/storage.js',

@@ -78,6 +78,7 @@ export function createGame({ mode = 'classic', seed, tripMin = 0, date = '' } = 
     cleared: 0,
     over: false,
     reviveUsed: false,
+    swapsLeft: 3,
     doubled: false,
     coinsPaid: 0,
     counted: false,             // game-over already counted in lifetime stats
